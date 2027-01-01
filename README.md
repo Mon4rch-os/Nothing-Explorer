@@ -1,0 +1,83 @@
+# Nothing Explorer 1.4
+
+A minimal, Nothing OS-style file manager for Windows 11 — glass, dot-matrix, one red accent.
+Built with Tauri 2 (Rust backend, plain HTML/CSS/JS frontend).
+
+![Nothing explorer](docs/01-nothing-explorer.webp)
+
+## Download
+
+- `Nothing-Explorer-1.4.0.zip`
+
+Get it from [Releases](https://github.com/Mon4rch-os/Nothing-Explorer/releases/latest). It isn't code-signed, so Windows may warn the first time.
+
+## New in 1.4
+- **Little sounds** for opening, selecting, copying, deleting, dragging and typing. *Settings > Sounds* has four kits, the volume and typing. While
+  Wothing OS runs, its choice of kit and volume counts.
+
+## New in 1.3
+- **Liquid Glass.** The window is made of your wallpaper: panes with a lit rim that bend what lies behind them at the edges. It is on
+  the first time 1.3 starts, once. *Settings > Appearance > Glass* has the others (Mica, Acrylic, off).
+- **Matches Wothing OS** while that runs: its light or dark, colours and accent. Moving wallpapers show through too.
+- Without Wothing it uses your Windows wallpaper by itself.
+
+## Run it
+Unzip it, keep `Nothing Explorer.exe` and `WebView2Loader.dll` together, run the exe.
+If it ever fails to start while it's your default file manager, double-click
+`Restore Windows Explorer.reg` (or run `"Nothing Explorer.exe" --restore-explorer`).
+
+## Everything it does
+**Browsing** · tabs (reopen closed, duplicate, close others) · new windows (Ctrl+N) · back/forward/up,
+mouse back buttons · breadcrumb path you can type into (also `This PC`, `Recycle Bin`) · This PC with
+drive capacity · Recycle Bin (restore, delete forever, empty) · pinned folders · live updates when other
+apps change a folder.
+
+**Icons** · Legacy (the original rings and squares, with plain sidebar dots), Squares, Dot matrix, or Tags — Settings › Item icons
+
+**Views** · details, list, and icons in 4 sizes with picture thumbnails (Ctrl+wheel, Ctrl+Shift+1–6) ·
+sort by any column (right-click headers to choose columns) · group by type, date or size · item checkboxes ·
+preview pane for pictures, video, audio, PDFs and text, with details (Alt+P).
+
+**Files** · open, open with…, run as administrator, print · new folder / text / markdown / empty file ·
+rename (inline; F2 on several renames them all) · cut/copy/paste that works with Windows Explorer both ways ·
+drag and drop between tabs, folders, the sidebar and breadcrumbs · drop files in from Explorer or the
+desktop · move/copy with progress, speed, time left and cancel · ask/replace/skip/keep both on name clashes
+(replaced items go to the Recycle Bin) · undo/redo for rename, move, copy, new, delete, restore ·
+delete to Recycle Bin or forever (Shift+Del) · compress to ZIP · extract ZIP/7z/TAR · create shortcut ·
+set as wallpaper · copy as path · open in Terminal · show in Windows Explorer · properties (size counting,
+dates, read-only/hidden) and Windows' own Properties dialog · search the folder as you type, or press
+Enter to search all subfolders (wildcards like `*.png` work) · box selection, select all/none/invert ·
+default file manager option (folders, drives, Win+E).
+
+**Themes** · all 25 DotBar themes (Nothing, Nothing dark, Sakura, Sakura glass, Sakura night, Midnight,
+Forest, Ocean, Sunset, Lavender, Mono, Mono dark, Gold, Mint, Cherry, Misty forest, Graphite, Paper,
+Nord, Dracula, Solarized, Matcha, Coral, Neon, Rose gold) · From my wallpaper · Follow DotBar (mirrors
+DotBar's current theme live, read from %APPDATA%\DotBar\settings.json) · Schedule mode (light/dark
+by time of day, like DotBar) · themes crossfade instead of snapping · Theme menu under •••.
+
+**Look and motion** · Windows 11 Mica / Mica Alt / Acrylic glass · light, dark, system · 7 accents ·
+pages slide and blur, a highlight pill springs under the pointer, the active-tab pill glides, titles
+flicker on in dot matrix, rows cascade, deletes fold away, new items pop in, menus and sheets spring open,
+dot-matrix loaders and capacity bars · ~70 settings, all live and searchable (Ctrl+,).
+
+## Shortcuts
+Settings → System → Keyboard shortcuts lists them all.
+
+## Build from source
+`build.bat` (needs Rust and Node), or push to GitHub and use the included workflow.
+
+## Not included
+Windows' full shell right-click menu (use *More options → Show in Windows Explorer*), dragging files
+*out* to other apps, OneDrive status icons, network browsing, Libraries, RAR files.
+
+## Licence
+
+MIT, see `LICENSE`. Doto and Space Mono are under the SIL Open Font License, see `src/fonts`.
+
+## The family
+
+[Wothing OS](https://github.com/Mon4rch-os/Wothing-OS) · [Nothing Browser](https://github.com/Mon4rch-os/Nothing-Browser) · [Nothing Terminal](https://github.com/Mon4rch-os/Nothing-Terminal) · [Nothing Text](https://github.com/Mon4rch-os/Nothing-Text) · [DotBar](https://github.com/Mon4rch-os/Dot-Bar)
+
+Website: https://mon4rch-os.github.io/
+
+This is an independent fan project. It is not affiliated with Nothing Technology or Microsoft.

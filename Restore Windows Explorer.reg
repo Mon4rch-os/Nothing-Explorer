@@ -1,0 +1,16 @@
+Windows Registry Editor Version 5.00
+
+; Puts Windows Explorer back as the default file manager.
+; Only needed if Nothing Explorer can't start. Double-click, then choose Yes.
+
+[HKEY_CURRENT_USER\Software\Classes\Directory\shell]
+@=-
+
+[-HKEY_CURRENT_USER\Software\Classes\Directory\shell\nothingexplorer]
+
+[HKEY_CURRENT_USER\Software\Classes\Drive\shell]
+@=-
+
+[-HKEY_CURRENT_USER\Software\Classes\Drive\shell\nothingexplorer]
+
+[-HKEY_CURRENT_USER\Software\Classes\CLSID\{52205fd8-5dfb-447d-801a-d0b52f2e83e1}]

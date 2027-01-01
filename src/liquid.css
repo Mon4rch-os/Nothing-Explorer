@@ -1,0 +1,23 @@
+/* Liquid Glass, shared by Nothing Explorer and Nothing Text */
+#behind { display: none; position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+[data-liquid="on"][data-behind="yes"] #behind { display: block; }
+#behind i { position: absolute; inset: 0; opacity: 0; background-repeat: no-repeat; background-size: var(--sw, 100vw) var(--sh, 100vh); background-position: var(--sx, 0) var(--sy, 0); transition: opacity .6s; }
+#behind i.on { opacity: 1; }
+#behind canvas { position: absolute; left: 0; top: 0; width: var(--sw, 100vw); height: var(--sh, 100vh); transform: translate(var(--sx, 0), var(--sy, 0)); }
+:root { --shine: 1; --lq-top: rgba(255, 255, 255, calc(.62 * var(--shine))); --lq-side: rgba(255, 255, 255, calc(.24 * var(--shine))); --lq-low: rgba(255, 255, 255, calc(.34 * var(--shine))); --lq-fill: linear-gradient(180deg, rgba(255, 255, 255, .52), rgba(255, 255, 255, .34)); --lq-drop: 0 10px 34px -10px rgba(0, 0, 0, .28), 0 1px 3px rgba(0, 0, 0, .08); }
+[data-theme="dark"] { --lq-top: rgba(255, 255, 255, calc(.40 * var(--shine))); --lq-side: rgba(255, 255, 255, calc(.11 * var(--shine))); --lq-low: rgba(255, 255, 255, calc(.16 * var(--shine))); --lq-fill: linear-gradient(180deg, rgba(255, 255, 255, .13), rgba(255, 255, 255, .055)); --lq-drop: 0 14px 40px -12px rgba(0, 0, 0, .55), 0 1px 4px rgba(0, 0, 0, .25); }
+/* one light above: bright on the top edge, thin down the sides, a little coming back from below */
+[data-liquid="on"] .liquid { background: var(--lq-fill); -webkit-backdrop-filter: blur(14px) saturate(1.5); backdrop-filter: var(--lens, blur(14px) saturate(1.5)); box-shadow: inset 0 1px .5px var(--lq-top), inset 0 0 0 1px var(--lq-side), inset 0 -1px .5px var(--lq-low), inset 0 12px 20px -14px var(--lq-side), var(--lq-drop); }
+[data-liquid="on"] .liquid.calm { box-shadow: inset 0 1px .5px var(--lq-top), inset 0 0 0 1px var(--lq-side), inset 0 -1px .5px var(--lq-low); }
+@media (prefers-reduced-transparency: reduce) { [data-liquid="on"] .liquid { background: var(--raise, var(--panel)); backdrop-filter: none; } }
+
+/* ---------- Nothing Explorer on glass ---------- */
+[data-liquid="on"] .app { background: color-mix(in srgb, var(--base) var(--tint-amt), transparent); }
+[data-liquid="on"] { --hover: color-mix(in srgb, var(--ink) 8%, transparent) !important; --press: color-mix(in srgb, var(--ink) 14%, transparent) !important; --sel: color-mix(in srgb, var(--ink) 13%, transparent) !important; --dim: color-mix(in srgb, var(--ink) 72%, transparent) !important; --faint: color-mix(in srgb, var(--ink) 34%, transparent) !important; --line: color-mix(in srgb, var(--ink) 10%, transparent) !important; --line2: color-mix(in srgb, var(--ink) 16%, transparent) !important; }
+[data-liquid="on"][data-sbstyle="mac"] .sidebar { margin: 2px 0 10px 10px; box-shadow: inset 0 1px .5px var(--lq-top), inset 0 0 0 1px var(--lq-side), inset 0 -1px .5px var(--lq-low), var(--lq-drop); }
+[data-liquid="on"][data-corners="round"] { --r-card: 20px; --r-row: 11px; }
+[data-liquid="on"] .pathbar.editing, [data-liquid="on"] .search:focus-within { background: color-mix(in srgb, var(--panel) 62%, transparent); }
+[data-liquid="on"] .search:focus-within { box-shadow: inset 0 0 0 1.5px var(--accent); }
+[data-liquid="on"] .pathbar.editing { box-shadow: inset 0 0 0 1.5px var(--ink); }
+[data-liquid="on"] .menu, [data-liquid="on"] .sheet { background: color-mix(in srgb, var(--raise) 46%, transparent); }
+[data-liquid="on"] .settings { background: color-mix(in srgb, var(--base) 58%, transparent) !important; -webkit-backdrop-filter: blur(34px) saturate(1.5); backdrop-filter: blur(34px) saturate(1.5); }

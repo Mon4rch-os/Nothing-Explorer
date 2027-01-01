@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Nothing Explorer</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="liquid.css" />
+</head>
+<body>
+  <div class="app" id="app">
+    <header class="titlebar" data-tauri-drag-region>
+      <div class="mark" data-tauri-drag-region><span class="reddot"></span></div>
+      <div class="tabs" id="tabs"><div class="tab-glider" id="tab-glider"></div></div>
+      <button class="newtab" id="btn-newtab" title="New tab (Ctrl+T)" aria-label="New tab"><svg viewBox="0 0 12 12"><path d="M6 2.5v7M2.5 6h7"/></svg></button>
+      <div class="drag" data-tauri-drag-region></div>
+      <div class="winctl">
+        <button id="win-min" title="Minimize" aria-label="Minimize"><svg viewBox="0 0 12 12"><path d="M2.5 6h7"/></svg></button>
+        <button id="win-max" title="Maximize" aria-label="Maximize"><svg viewBox="0 0 12 12"><rect x="2.5" y="2.5" width="7" height="7" rx="1.8"/></svg></button>
+        <button id="win-close" class="close" title="Close" aria-label="Close"><svg viewBox="0 0 12 12"><path d="M3 3l6 6M9 3l-6 6"/></svg></button>
+      </div>
+    </header>
+
+    <nav class="toolbar">
+      <div class="navbtns">
+        <button class="ib" id="btn-back" title="Back (Alt+Left)" aria-label="Back"><svg viewBox="0 0 16 16"><path d="M10 3.5L5.5 8l4.5 4.5"/></svg></button>
+        <button class="ib" id="btn-fwd" title="Forward (Alt+Right)" aria-label="Forward"><svg viewBox="0 0 16 16"><path d="M6 3.5L10.5 8 6 12.5"/></svg></button>
+        <button class="ib" id="btn-up" title="Up (Alt+Up)" aria-label="Up"><svg viewBox="0 0 16 16"><path d="M8 12.5v-9M4 7.5L8 3.5l4 4"/></svg></button>
+      </div>
+      <div class="pathbar liquid calm" id="pathbar" title="Click to type a path (Ctrl+L)">
+        <div class="crumbs" id="crumbs"></div>
+        <input id="path-input" spellcheck="false" autocomplete="off" />
+      </div>
+      <label class="search liquid calm" id="searchbox">
+        <svg viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg>
+        <input id="search" placeholder="Search" spellcheck="false" autocomplete="off" />
+        <kbd id="search-hint">↵ deep</kbd>
+      </label>
+      <div class="tools">
+        <button class="ib" id="btn-new" title="New" aria-label="New"><svg viewBox="0 0 16 16"><path d="M8 3.5v9M3.5 8h9"/></svg></button>
+        <button class="ib" id="btn-view" title="View (Ctrl+Shift+1–6)" aria-label="View"><svg viewBox="0 0 16 16"><rect x="2.5" y="2.5" width="4.5" height="4.5" rx="1"/><rect x="9" y="2.5" width="4.5" height="4.5" rx="1"/><rect x="2.5" y="9" width="4.5" height="4.5" rx="1"/><rect x="9" y="9" width="4.5" height="4.5" rx="1"/></svg></button>
+        <button class="ib" id="btn-pane" title="Preview pane (Alt+P)" aria-label="Preview pane"><svg viewBox="0 0 16 16"><rect x="2" y="3" width="12" height="10" rx="2"/><path d="M10 3v10"/></svg></button>
+        <button class="ib" id="btn-more" title="More" aria-label="More"><svg viewBox="0 0 16 16"><circle cx="3.5" cy="8" r=".9" fill="currentColor"/><circle cx="8" cy="8" r=".9" fill="currentColor"/><circle cx="12.5" cy="8" r=".9" fill="currentColor"/></svg></button>
+        <button class="ib" id="btn-settings" title="Settings (Ctrl+,)" aria-label="Settings"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.2"/><path d="M8 1.8v1.6M8 12.6v1.6M1.8 8h1.6M12.6 8h1.6M3.6 3.6l1.1 1.1M11.3 11.3l1.1 1.1M3.6 12.4l1.1-1.1M11.3 4.7l1.1-1.1"/></svg></button>
+      </div>
+    </nav>
+
+    <div class="body" id="body">
+      <aside class="sidebar liquid calm" id="sidebar">
+        <div class="sb-glider" id="sb-glider"></div>
+        <div class="sb-sec" id="sec-pins" data-sec="pins">
+          <button class="sb-head"><span>Pinned</span><svg viewBox="0 0 12 12"><path d="M3 4.5l3 3 3-3"/></svg></button>
+          <div class="sb-body"><ul id="pins"></ul></div>
+        </div>
+        <div class="sb-sec" id="sec-places" data-sec="places">
+          <button class="sb-head"><span>Places</span><svg viewBox="0 0 12 12"><path d="M3 4.5l3 3 3-3"/></svg></button>
+          <div class="sb-body"><ul id="places"></ul></div>
+        </div>
+        <div class="sb-sec" id="sec-drives" data-sec="drives">
+          <button class="sb-head"><span>Locations</span><svg viewBox="0 0 12 12"><path d="M3 4.5l3 3 3-3"/></svg></button>
+          <div class="sb-body"><ul id="drives"></ul></div>
+        </div>
+        <div class="sb-resize" id="sb-resize" title="Drag to resize, double-click to reset"></div>
+      </aside>
+
+      <main class="main" id="main">
+        <div class="pane-inner" id="pane-inner">
+          <div class="head">
+            <div class="head-l">
+              <h1 class="dot-font" id="title"></h1>
+              <div class="sub" id="subtitle"></div>
+            </div>
+            <div class="head-r" id="head-actions"></div>
+          </div>
+          <div class="cols" id="cols"></div>
+          <div class="list" id="list" tabindex="0"><div class="glider" id="glider"></div></div>
+          <div class="empty" id="empty"></div>
+        </div>
+      </main>
+
+      <aside class="preview" id="preview" hidden>
+        <div class="pv-resize" id="pv-resize"></div>
+        <div class="pv-body" id="pv-body"></div>
+      </aside>
+    </div>
+
+    <footer class="status" id="status">
+      <span id="status-count"></span>
+      <span class="spacer"></span>
+      <span class="disk" id="status-disk"></span>
+    </footer>
+  </div>
+
+  <div class="dock" id="dock" hidden></div>
+  <div class="jobs" id="jobs"></div>
+  <div class="toast" id="toast" hidden></div>
+  <div class="ghost" id="ghost" hidden></div>
+  <div class="menu" id="menu" hidden></div>
+  <div class="menu" id="submenu" hidden></div>
+  <div class="scrim" id="scrim" hidden><div class="sheet" id="sheet"></div></div>
+
+  <section class="settings" id="settings" hidden>
+    <div class="set-head">
+      <h2 class="dot-font">Settings</h2>
+      <label class="search">
+        <svg viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg>
+        <input id="set-search" placeholder="Search settings" spellcheck="false" autocomplete="off" />
+      </label>
+      <button class="ib round" id="set-close" title="Close (Esc)" aria-label="Close settings"><svg viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8"/></svg></button>
+    </div>
+    <div class="set-body">
+      <nav class="set-nav" id="set-nav"></nav>
+      <div class="set-content" id="set-content"></div>
+    </div>
+  </section>
+
+  <script src="settings.js"></script>
+  <script src="sound.js"></script>
+  <script src="core.js"></script>
+  <script src="liquid.js"></script>
+  <script src="themes.js"></script>
+  <script src="main.js"></script>
+  <script src="settings-ui.js"></script>
+</body>
+</html>
