@@ -1,28 +1,28 @@
-# Nothing Explorer 1.4
+# Nothing Explorer 1.0
 
 A minimal, Nothing OS-style file manager for Windows 11 — glass, dot-matrix, one red accent.
 Built with Tauri 2 (Rust backend, plain HTML/CSS/JS frontend).
 
-![Nothing explorer](docs/01-nothing-explorer.webp)
+![Light](docs/01-light.webp)
 
 ## Download
 
-- `Nothing-Explorer-1.4.0.zip`
+- **Nothing-Explorer-1.0.zip** (2.3 MB): Unzip it and run `Nothing Explorer.exe`. Keep the files in it together.
 
 Get it from [Releases](https://github.com/Mon4rch-os/Nothing-Explorer/releases/latest). It isn't code-signed, so Windows may warn the first time.
 
-## New in 1.4
-- **Little sounds** for opening, selecting, copying, deleting, dragging and typing. *Settings > Sounds* has four kits, the volume and typing. While
-  Wothing OS runs, its choice of kit and volume counts.
+## New in 1.0
 
-## New in 1.3
-- **Liquid Glass.** The window is made of your wallpaper: panes with a lit rim that bend what lies behind them at the edges. It is on
-  the first time 1.3 starts, once. *Settings > Appearance > Glass* has the others (Mica, Acrylic, off).
-- **Matches Wothing OS** while that runs: its light or dark, colours and accent. Moving wallpapers show through too.
-- Without Wothing it uses your Windows wallpaper by itself.
+Version numbers start again at 1.0, together with Wothing OS. This is newer than 1.4.1.
+
+- **Every Wothing OS theme**, in light and dark, with the corners and lettering that belong to each.
+- **43PR's colours**, all 27: Nord, Gruvbox, Catppuccin, Tokyo Night, Rosé Pine, Kanagawa, Matrix and the rest.
+- **Matches Wothing OS 1.0 properly.** Theme, corners, lettering and 43PR's transparency change along while it runs, and Settings
+  says which theme it is. Your own corners and fonts come back when Wothing closes.
+- **As default file manager, a new version takes over by itself** the first time you start it.
 
 ## Run it
-Unzip it, keep `Nothing Explorer.exe` and `WebView2Loader.dll` together, run the exe.
+Open **App**, keep `Nothing Explorer.exe` and `WebView2Loader.dll` together, run the exe.
 If it ever fails to start while it's your default file manager, double-click
 `Restore Windows Explorer.reg` (or run `"Nothing Explorer.exe" --restore-explorer`).
 
@@ -49,7 +49,7 @@ dates, read-only/hidden) and Windows' own Properties dialog · search the folder
 Enter to search all subfolders (wildcards like `*.png` work) · box selection, select all/none/invert ·
 default file manager option (folders, drives, Win+E).
 
-**Themes** · all 25 DotBar themes (Nothing, Nothing dark, Sakura, Sakura glass, Sakura night, Midnight,
+**Themes** · every Wothing OS theme in light and dark · 43PR's 27 colour presets · Match Wothing OS live · all 25 DotBar themes (Nothing, Nothing dark, Sakura, Sakura glass, Sakura night, Midnight,
 Forest, Ocean, Sunset, Lavender, Mono, Mono dark, Gold, Mint, Cherry, Misty forest, Graphite, Paper,
 Nord, Dracula, Solarized, Matcha, Coral, Neon, Rose gold) · From my wallpaper · Follow DotBar (mirrors
 DotBar's current theme live, read from %APPDATA%\DotBar\settings.json) · Schedule mode (light/dark
@@ -64,11 +64,19 @@ dot-matrix loaders and capacity bars · ~70 settings, all live and searchable (C
 Settings → System → Keyboard shortcuts lists them all.
 
 ## Build from source
-`build.bat` (needs Rust and Node), or push to GitHub and use the included workflow.
+`build.bat` (needs Rust and Node). The included workflow also builds it on GitHub.
 
 ## Not included
 Windows' full shell right-click menu (use *More options → Show in Windows Explorer*), dragging files
 *out* to other apps, OneDrive status icons, network browsing, Libraries, RAR files.
+
+## Pictures
+
+![Lagoon theme from wothing os](docs/02-lagoon-theme-from-wothing-os.webp)
+
+![Matching wothing os in 43pr nord](docs/03-matching-wothing-os-in-43pr-nord.webp)
+
+![Theme gallery](docs/04-theme-gallery.webp)
 
 ## Licence
 

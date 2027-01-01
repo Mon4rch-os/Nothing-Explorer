@@ -227,13 +227,20 @@ mod tests {
 
 /// How Wothing OS looks right now, or None when nothing changed since `seen`. `on` is false when it isn't running.
 #[derive(Serialize)]
-pub struct Wothing { on: bool, glass: bool, dark: bool, accent: String, base: String, card: String, ink: String, tint: f64, shine: f64, bend: f64, picture: String, stamp: u64 }
+pub struct Wothing { on: bool, glass: bool, dark: bool, accent: String, base: String, card: String, ink: String, tint: f64, shine: f64, bend: f64, picture: String, stamp: u64,
+    pic: u64, round: Option<f64>, skin: String, palette: String, font: String, dots: Option<bool>, solid: Option<f64>, version: String }
 fn stamp_of(p: &Path) -> u64 { fs::metadata(p).and_then(|m| m.modified()).ok().and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok()).map(|d| d.as_millis() as u64).unwrap_or(0) }
 #[tauri::command]
-pub fn wothing_look(seen: u64) -> Option<Wothing> {
-    let dir = dirs::config_dir()?.join("Wothing"); let (f, pic) = (dir.join("look.json"), dir.join("behind.png")); let stamp = stamp_of(&f).max(stamp_of(&pic)); if stamp == 0 || stamp == seen { return None; }
-    let v: serde_json::Value = serde_json::from_str(&fs::read_to_string(&f).ok()?).ok()?; let b = |k: &str| v.get(k).and_then(|x| x.as_bool()).unwrap_or(false); let n = |k: &str, d: f64| v.get(k).and_then(|x| x.as_f64()).unwrap_or(d);
-    Some(Wothing { on: b("on"), glass: b("glass"), dark: b("dark"), accent: s(&v, "accent"), base: s(&v, "base"), card: s(&v, "card"), ink: s(&v, "ink"), tint: n("tint", 0.38), shine: n("shine", 0.65), bend: n("bend", 0.65), picture: if pic.exists() { pic.to_string_lossy().into() } else { String::new() }, stamp })
+pub fn wothing_look(seen: u64) -> Option<Wothing> { look_in(&dirs::config_dir()?.join("Wothing"), seen) }
+/// look.json has the colours in use; which theme that is, its lettering and 43PR's transparency are only in Wothing's own settings.
+fn look_in(dir: &Path, seen: u64) -> Option<Wothing> {
+    let (f, pic, set) = (dir.join("look.json"), dir.join("behind.png"), dir.join("settings.json"));
+    let p = stamp_of(&pic); let stamp = stamp_of(&f).max(p).max(stamp_of(&set)); if stamp == 0 || stamp == seen { return None; }
+    let read = |f: &Path| fs::read_to_string(f).ok().and_then(|t| serde_json::from_str::<serde_json::Value>(&t).ok());
+    let v = read(&f)?; let o = read(&set).unwrap_or(serde_json::Value::Null);
+    let b = |k: &str| v.get(k).and_then(|x| x.as_bool()).unwrap_or(false); let n = |k: &str, d: f64| v.get(k).and_then(|x| x.as_f64()).unwrap_or(d);
+    Some(Wothing { on: b("on"), glass: b("glass"), dark: b("dark"), accent: s(&v, "accent"), base: s(&v, "base"), card: s(&v, "card"), ink: s(&v, "ink"), tint: n("tint", 0.38), shine: n("shine", 0.65), bend: n("bend", 0.65), picture: if p > 0 { pic.to_string_lossy().into() } else { String::new() }, stamp,
+        pic: p, round: v.get("round").and_then(|x| x.as_f64()), skin: s(&o, "skin"), palette: s(&o, "pr_colours"), font: s(&o, "font"), dots: o.get("dot_type").and_then(|x| x.as_bool()), solid: o.get("pr_alpha").and_then(|x| x.as_f64()), version: s(&v, "version") })
 }
 
 /// Without Wothing: the wallpaper, small and blurred, made here and kept until the wallpaper changes.
@@ -242,4 +249,21 @@ pub async fn own_glass() -> Option<String> {
     let w = wallpaper_path()?; let dir = dirs::cache_dir()?.join("com.mon4rch.nothingexplorer"); let _ = fs::create_dir_all(&dir); let out = dir.join(format!("behind-{}.png", stamp_of(&w))); if out.exists() { return Some(out.to_string_lossy().into()); }
     let im = image::ImageReader::open(&w).ok()?.with_guessed_format().ok()?.decode().ok()?; let small = im.resize_to_fill(480, 270, image::imageops::FilterType::Triangle).blur(7.0).to_rgb8();
     if let Ok(r) = fs::read_dir(&dir) { for f in r.flatten() { if f.file_name().to_string_lossy().starts_with("behind-") { let _ = fs::remove_file(f.path()); } } } small.save(&out).ok()?; Some(out.to_string_lossy().into())
+}
+
+#[cfg(test)]
+mod wothing_tests {
+    use super::*;
+    #[test]
+    fn reads_what_wothing_says() {
+        let d = std::env::temp_dir().join("ne-wothing-test"); let _ = fs::remove_dir_all(&d); fs::create_dir_all(&d).unwrap();
+        assert!(look_in(&d, 0).is_none());
+        // Wothing before 1.0 had no settings we know: colours still work
+        fs::write(d.join("look.json"), r##"{"on":true,"dark":true,"glass":true,"accent":"#FFFFFF","base":"#2E3440","card":"#3B4252","ink":"#ECEFF4","tint":0.2,"round":0.65,"version":"1.0"}"##).unwrap();
+        let w = look_in(&d, 0).unwrap(); assert!(w.on && w.skin.is_empty() && w.dots.is_none() && w.round == Some(0.65));
+        fs::write(d.join("settings.json"), r#"{"skin":"43pr","pr_colours":"nord","pr_alpha":0.55,"dot_type":false,"font":"jetbrains"}"#).unwrap();
+        let w = look_in(&d, 0).unwrap(); assert_eq!((w.skin.as_str(), w.palette.as_str(), w.solid, w.dots, w.font.as_str()), ("43pr", "nord", Some(0.55), Some(false), "jetbrains"));
+        assert!(look_in(&d, w.stamp).is_none(), "nothing new, nothing sent");
+        fs::write(d.join("settings.json"), "{ half written").unwrap(); assert!(look_in(&d, 0).unwrap().on);
+    }
 }

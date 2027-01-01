@@ -35,7 +35,7 @@ function applySettings({ first = false } = {}) {
       p?.catch?.(() => (root.dataset.glass = "off"));
     } catch { root.dataset.glass = "off"; }
   }
-  css("--tint-amt", (Liquid.follows() && S.followWothing ? Math.round((Liquid.look.dark ? 34 : 30) + Liquid.look.tint * 58) : S.glassTint) + "%");
+  css("--tint-amt", tintNow() + "%");
   if (S.accent !== "theme") {
     const a = ACCENTS[S.accent];
     css("--accent", a ? a[0] : "var(--ink)");
@@ -43,15 +43,16 @@ function applySettings({ first = false } = {}) {
     css("--toast-dot", a ? null : "var(--on-ink)");
   }
   for (const [k, v] of Object.entries(themeVars(activeTheme(), dark))) css(k, v);
+  const shape = shapeNow();
   root.dataset.themed = activeTheme() ? "on" : "off";
-  css("--title-font", TITLE_FONTS[S.titleFont]);
+  css("--title-font", TITLE_FONTS[shape.titleFont]);
   css("--title-size", { s: "22px", m: "30px", l: "44px" }[S.titleSize]);
   css("--row-h", { compact: "26px", comfortable: "32px", spacious: "40px" }[S.density]);
   css("--ms", String(1 / (S.motionSpeed || 1)));
   css("--sb-w", S.sidebarWidth + "px");
   css("--pv-w", S.paneWidth + "px");
   Object.assign(root.dataset, {
-    uifont: S.uiFont, corners: S.corners, icons: S.icons, motion: S.motion,
+    uifont: shape.uiFont, corners: shape.corners, icons: S.icons, motion: S.motion,
     hoverglide: S.hoverGlide && S.motion !== "off" ? "on" : "off",
     sbstyle: S.sidebarStyle, sbicons: S.sidebarAccentIcons ? "accent" : "ink",
     sidebar: S.showSidebar ? "on" : "off", statusbar: S.statusBar ? "on" : "off",
@@ -71,6 +72,8 @@ darkQuery.addEventListener("change", () => S.theme === "system" && applySettings
 const visSig = () => SECTIONS.flatMap((s) => s.items.map((it) => (!it.when || it.when() ? 1 : 0))).join("");
 function set(key, value, { rerender = true } = {}) {
   const before = visSig();
+  // picking a corner or a font by hand while Wothing sets them: keep what's on screen, then yours counts
+  if (["corners", "titleFont", "uiFont"].includes(key) && withWothing() && S.followShape) { Object.assign(S, shapeNow()); S.followShape = false; }
   S[key] = value;
   saveSettings();
   applySettings();
@@ -84,15 +87,16 @@ const range = (key, label, desc, min, max, step, fmt, extra = {}) => ({ type: "r
 
 const SECTIONS = [
   { id: "themes", title: "Themes", items: [
+    { type: "wothing", label: "Match Wothing OS", desc: "Wears its theme while it runs, and changes with it. Picking a theme turns this off" },
+    tog("followShape", "Its corners and lettering too", "Round, soft or square, dot-matrix or plain, as Wothing has them", { when: () => S.followWothing }),
     { type: "follow", label: "Follow DotBar", desc: "Use whatever theme DotBar is using, and change with it" },
-    { type: "themes", label: "Theme", text: THEMES.map((t) => `${t.name} ${t.desc}`).join(" ") + " wallpaper dotbar" },
+    { type: "themes", label: "Theme", text: [...WOTHING_SKINS, ...PR43_COLOURS].map((k) => k[1]).join(" ") + THEMES.map((t) => `${t.name} ${t.desc}`).join(" ") + " wallpaper dotbar wothing 43pr" },
   ] },
   { id: "appearance", title: "Appearance", items: [
-    seg("theme", "Mode", "Picking a mode switches back to the default colours", [["light", "Light"], ["dark", "Dark"], ["system", "System"], ["schedule", "Schedule"]], { when: () => !activeTheme() || !!activeTheme().fromDotbar === false }),
-    { type: "times", label: "Schedule", desc: "Light from, dark from", when: () => S.theme === "schedule" && !activeTheme() },
+    seg("theme", "Mode", "Wothing OS themes come in both. With any other theme on, the theme decides", [["light", "Light"], ["dark", "Dark"], ["system", "System"], ["schedule", "Schedule"]], { when: () => !withWothing() }),
+    { type: "times", label: "Schedule", desc: "Light from, dark from", when: () => S.theme === "schedule" && !withWothing() && !activeTheme()?.theme },
     seg("glass", "Glass", "Windows 11 see-through backdrop behind the window", [["liquid", "Liquid"], ["mica", "Mica"], ["tabbed", "Mica Alt"], ["acrylic", "Acrylic"], ["off", "Off"]]),
     range("glassTint", "Glass tint", "How much solid color sits over the glass", 10, 95, 5, (v) => `${v}%`, { when: () => S.glass !== "off" }),
-    tog("followWothing", "Match Wothing OS", "Wears its colours and light or dark while it runs. Picking a theme turns this off"),
     { type: "swatch", key: "accent", label: "Accent color", desc: "New-tab button, focus, drops, the dot on the open folder" },
     seg("uiFont", "Interface font", "Sans is easier to read; Mono is pure Nothing", [["sans", "Sans"], ["mono", "Mono"]]),
     seg("titleFont", "Heading font", "Font for the big folder title", [["dot", "Dot matrix"], ["mono", "Mono"], ["sans", "Sans"]]),
@@ -217,8 +221,8 @@ function control(item) {
           g.querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === b));
           placeSegGlider(g);
           if (item.key === "theme") {
-            S.themePreset = ""; S.followDotbar = false; if (Liquid.look?.on) S.followWothing = false;
-            if (S.accent === "theme") S.accent = "red";
+            S.followDotbar = false;
+            if (!S.themePreset.startsWith("w:")) { S.themePreset = ""; if (S.accent === "theme") S.accent = "red"; }
             S.theme = v; saveSettings();
             themeCrossfade(() => applySettings());
             return renderSettings();
@@ -261,6 +265,14 @@ function control(item) {
         g.append(b);
       }
       box.append(g);
+      break;
+    }
+    case "wothing": {
+      const on = S.followWothing, live = withWothing();
+      const b = el("button", "switch" + (on ? " on" : ""));
+      b.setAttribute("role", "switch"); b.setAttribute("aria-checked", String(on)); b.setAttribute("aria-label", item.label);
+      b.onclick = () => { setFollowWothing(!on); renderSettings(); };
+      box.append(el("span", "set-val", live ? wothingName() : on ? "Not running" : ""), b);
       break;
     }
     case "follow": {
@@ -367,7 +379,7 @@ function control(item) {
     case "about": {
       const v = el("span", "set-val", "Nothing Explorer");
       box.append(v);
-      Promise.resolve(T.app?.getVersion?.()).then((ver) => { if (ver) v.textContent = `Nothing Explorer ${ver}`; }).catch(() => {});
+      Promise.resolve(T.app?.getVersion?.()).then((ver) => { if (ver) v.textContent = `Nothing Explorer ${ver.replace(/\.0$/, "")}`; }).catch(() => {});
       break;
     }
   }
@@ -375,9 +387,9 @@ function control(item) {
 }
 
 function themeCard(t, id, opts = {}) {
-  const cur = S.followDotbar ? "dotbar" : S.themePreset || "";
+  const cur = withWothing() ? "wothing" : S.followDotbar ? "dotbar" : S.themePreset || "";
   const b = el("button", "tcard" + (cur === id ? " on" : ""));
-  const dark = t ? t.theme === "Dark" : false;
+  const dark = t ? t.dark ?? t.theme === "Dark" : false;
   const base = t?.panel || t?.swatch || (dark ? "#0A0A0A" : "#F6F6F4");
   const card = t?.card || (dark ? "#1B1B1B" : "#FFFFFF");
   const ink = t?.text || (dark ? "#F1F1EF" : "#0B0B0B");
@@ -390,17 +402,29 @@ function themeCard(t, id, opts = {}) {
   b.onclick = opts.run || (() => { applyThemePreset(id); renderSettings(); });
   return b;
 }
+const THEME_TABS = [["wothing", "Wothing OS"], ["pr43", "43PR"], ["dotbar", "DotBar"]];
+function themesOf(tab) {
+  const dark = modeDark(S.theme);
+  return tab === "wothing" ? WOTHING_SKINS.map((k) => wothingTheme("w:" + k[0], dark)) : tab === "pr43" ? PR43_COLOURS.map((k) => wothingTheme("p:" + k[0])) : THEMES;
+}
 function themeGrid(q) {
-  const g = el("div", "tgrid");
-  const match = (t) => !q || `${t.name} ${t.desc}`.toLowerCase().includes(q) || "themes".includes(q) || "theme".includes(q);
+  const box = el("div", "tbox"), g = el("div", "tgrid");
+  if (q) { // searching looks through all of them
+    for (const [id, name] of THEME_TABS) for (const t of themesOf(id)) if (`${t.name} ${t.desc} ${name} themes`.toLowerCase().includes(q)) g.append(themeCard(t, t.id, { desc: `${name}${t.desc && !t.desc.startsWith(name) ? ", " + t.desc.toLowerCase() : ""}` }));
+    box.append(g); return box;
+  }
+  const bar = el("div", "tbar"), seg = el("div", "seg"), glider = el("span", "seg-glider"); seg.append(glider);
+  for (const [id, name] of THEME_TABS) {
+    const b = el("button", S.themeTab === id ? "on" : "", name);
+    b.onclick = () => { if (S.themeTab === id) return; S.themeTab = id; saveSettings(); renderSettings(); };
+    seg.append(b);
+  }
+  glider.style.transition = "none"; requestAnimationFrame(() => { placeSegGlider(seg); });
+  bar.append(seg, el("span", "set-val", `${themesOf(S.themeTab).length} themes`));
   const wall = wallpaperTheme();
-  const extras = [
-    themeCard(null, "", {}),
-    themeCard(wall, "wallpaper", { name: "From my wallpaper", desc: wall ? "Click to pick again" : "Colours picked from your wallpaper", icon: wall ? null : "pictures", run: pickWallpaperTheme }),
-  ];
-  if (!q) extras.forEach((c) => g.append(c));
-  THEMES.filter(match).forEach((t) => g.append(themeCard(t, t.id)));
-  return g;
+  g.append(themeCard(null, "", {}), themeCard(wall, "wallpaper", { name: "From my wallpaper", desc: wall ? "Click to pick again" : "Colours picked from your wallpaper", icon: wall ? null : "pictures", run: pickWallpaperTheme }));
+  themesOf(S.themeTab).forEach((t) => g.append(themeCard(t, t.id)));
+  box.append(bar, g); return box;
 }
 
 function renderSettings() {

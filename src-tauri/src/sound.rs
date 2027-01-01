@@ -47,6 +47,11 @@ impl Pen<'_> {
         self.at(ms, len, |t, _| { let u = t / len; let f = a * (b / a).powf((u * 2.2).min(1.0)); let f = if k == "drops" { f * (1.0 - 0.30 * (-t * 70.0).exp()) } else { f }; p = (p + f / RATE as f32).fract(); let over = match k { "wood" => 3.93, "keys" => 2.0, "drops" => 2.0, _ => 3.0 }; q = (q + f * over / RATE as f32).fract(); s = (s + f * 1.004 / RATE as f32).fract(); let e = (t * at).min(1.0) * (-u * dec).exp(); let sin = |p: f32| (p * TAU).sin();
             let v = match k { "wood" => sin(p) + 0.30 * sin(q) * (-t * 60.0).exp(), "drops" => 0.9 * sin(p) + 0.10 * sin(q), "keys" => 0.72 * sin(p) + 0.30 * sin(q) * (-t * 14.0).exp(), _ => 0.60 * sin(p) + 0.34 * sin(s) + 0.11 * sin(q) * (-t * 24.0).exp() }; v * e * g * 0.95 });
     }
+    /// Something opens or closes: one low, round tone that swells and fades. No click, no hiss, nothing to startle at.
+    fn soft(&mut self, ms: f32, from: f32, to: f32, g: f32, len: f32) {
+        let hz = |s: f32| 587.33 * 2f32.powf(s / 12.0); let (a, b) = (hz(from) * self.bend, hz(to) * self.bend); let (up, warm) = match self.kit { "wood" => (0.014, 0.05), "drops" => (0.020, 0.0), "keys" => (0.018, 0.08), _ => (0.026, 0.10) }; let mut p = 0f32;
+        self.at(ms, len, |t, _| { let u = t / len; let x = u * u * (3.0 - 2.0 * u); p = (p + a * (b / a).powf(x) / RATE as f32).fract(); let w = p * TAU; let swell = 0.5 - 0.5 * (std::f32::consts::PI * (t / up).min(1.0)).cos(); let fade = 0.5 + 0.5 * (std::f32::consts::PI * u).cos(); (w.sin() + warm * (w * 2.0).sin()) * swell * fade * fade * g });
+    }
     /// Air moving past: something large opens, closes or flies.
     fn air(&mut self, ms: f32, from: f32, to: f32, g: f32, len: f32) { let (mut y1, mut y2) = (0.0, 0.0); let g = g * match self.kit { "drops" => 0.8, "wood" => 0.55, "keys" => 0.7, _ => 0.75 }; self.at(ms, len, |t, r| { let u = t / len; let f = from * (to / from).powf(u); let w = TAU * f / RATE as f32; let q = (-w / 1.8).exp(); let y = (1.0 - q * q) * 0.5 * r.f() + 2.0 * q * w.cos() * y1 - q * q * y2; y2 = y1; y1 = y; y * (u * std::f32::consts::PI).sin().powi(2) * g * 0.42 }); }
 }
@@ -59,20 +64,20 @@ pub fn make(kit: &str, k: Kind, v: f32, seed: u32) -> Vec<f32> {
         Kind::Key => p.click(0.0, 1.0, 0.24), Kind::Space => p.click(0.0, 0.72, 0.28), Kind::Back => p.click(0.0, 1.26, 0.22), Kind::Enter => { p.click(0.0, 0.66, 0.34); p.note(6.0, 0.0, 0.10, 0.10); }
         Kind::Tick => { p.click(0.0, 1.05 + 0.5 * v, 0.15); p.note(0.0, on(v), 0.10, 0.07); } Kind::Pick => { p.click(0.0, 1.15, 0.24); p.note(2.0, 7.0, 0.12, 0.09); }
         Kind::On => { p.click(0.0, 1.0, 0.30); p.note(4.0, 4.0, 0.17, 0.10); p.note(52.0, 11.0, 0.21, 0.16); } Kind::Off => { p.click(0.0, 0.92, 0.28); p.note(4.0, 11.0, 0.15, 0.09); p.note(52.0, 4.0, 0.17, 0.14); }
-        Kind::Open => { p.click(0.0, 1.0, 0.22); p.air(0.0, 420.0, 1900.0, 0.20, 0.19); p.slide(10.0, 0.0, 7.0, 0.15, 0.17); } Kind::Close => { p.click(0.0, 0.84, 0.18); p.air(0.0, 1500.0, 380.0, 0.16, 0.16); p.slide(4.0, 5.0, -3.0, 0.12, 0.14); }
-        Kind::Tab => { p.click(0.0, 1.12, 0.26); p.note(6.0, 7.0, 0.16, 0.12); p.note(46.0, 14.0, 0.13, 0.16); } Kind::Untab => { p.click(0.0, 0.88, 0.26); p.note(6.0, 7.0, 0.14, 0.09); p.note(44.0, 0.0, 0.14, 0.13); }
+        Kind::Open => { p.soft(0.0, -12.0, -8.0, 0.105, 0.17); } Kind::Close => { p.soft(0.0, -9.0, -13.0, 0.080, 0.15); }
+        Kind::Tab => { p.click(0.0, 1.05, 0.16); p.soft(0.0, -8.0, -5.0, 0.070, 0.13); } Kind::Untab => { p.click(0.0, 0.86, 0.15); p.soft(0.0, -5.0, -10.0, 0.065, 0.13); }
         Kind::Grab => { p.click(0.0, 1.2, 0.22); p.slide(0.0, -5.0, 2.0, 0.11, 0.09); } Kind::Drop => { p.click(0.0, 0.70, 0.34); p.slide(0.0, -5.0, -12.0, 0.22, 0.12); }
-        Kind::Min => { p.air(0.0, 1700.0, 320.0, 0.22, 0.22); p.slide(0.0, 9.0, -5.0, 0.13, 0.20); } Kind::Rise => { p.air(0.0, 340.0, 1700.0, 0.22, 0.22); p.slide(0.0, -5.0, 7.0, 0.13, 0.20); } Kind::Max => { p.click(0.0, 0.9, 0.24); p.air(0.0, 500.0, 2400.0, 0.20, 0.20); p.note(8.0, 0.0, 0.13, 0.18); p.note(30.0, 12.0, 0.11, 0.20); }
-        Kind::Land => { p.air(0.0, 380.0, 1500.0, 0.20, 0.24); p.note(70.0, 7.0, 0.10, 0.20); p.click(120.0, 0.8, 0.16); } Kind::Leave => { p.air(0.0, 1300.0, 260.0, 0.20, 0.22); p.slide(0.0, 4.0, -8.0, 0.14, 0.18); } Kind::Go => { p.click(0.0, 1.0, 0.22); p.air(0.0, 600.0, 1500.0, 0.13, 0.13); p.note(4.0, 4.0, 0.10, 0.10); }
+        Kind::Min => { p.soft(0.0, -8.0, -13.0, 0.085, 0.18); } Kind::Rise => { p.soft(0.0, -13.0, -8.0, 0.090, 0.18); } Kind::Max => { p.soft(0.0, -13.0, -5.0, 0.095, 0.20); }
+        Kind::Land => { p.soft(0.0, -12.0, -10.0, 0.085, 0.24); } Kind::Leave => { p.soft(0.0, -10.0, -14.0, 0.080, 0.20); } Kind::Go => { p.click(0.0, 0.95, 0.12); p.soft(0.0, -8.0, -5.0, 0.060, 0.11); }
         Kind::Copy => { p.click(0.0, 1.25, 0.26); p.click(54.0, 1.45, 0.24); p.note(54.0, 12.0, 0.09, 0.08); } Kind::Paste => { p.click(0.0, 1.35, 0.20); p.click(48.0, 0.80, 0.32); p.note(48.0, 0.0, 0.14, 0.12); }
         Kind::Undo => { p.note(0.0, 9.0, 0.14, 0.09); p.note(46.0, 4.0, 0.14, 0.09); p.note(92.0, 0.0, 0.14, 0.13); } Kind::Redo => { p.note(0.0, 0.0, 0.14, 0.09); p.note(46.0, 4.0, 0.14, 0.09); p.note(92.0, 9.0, 0.14, 0.13); }
-        Kind::New => { p.click(0.0, 1.0, 0.24); p.note(4.0, 0.0, 0.14, 0.11); p.note(58.0, 9.0, 0.17, 0.20); } Kind::Launch => { p.click(0.0, 0.95, 0.30); p.air(10.0, 380.0, 2300.0, 0.22, 0.28); p.note(8.0, 0.0, 0.15, 0.13); p.note(66.0, 7.0, 0.15, 0.15); p.note(124.0, 12.0, 0.17, 0.26); }
+        Kind::New => { p.click(0.0, 1.0, 0.24); p.note(4.0, 0.0, 0.14, 0.11); p.note(58.0, 9.0, 0.17, 0.20); } Kind::Launch => { p.click(0.0, 0.90, 0.12); p.soft(0.0, -12.0, -12.0, 0.085, 0.20); p.soft(75.0, -5.0, -5.0, 0.075, 0.26); }
         Kind::Pin => { p.click(0.0, 0.8, 0.40); p.note(0.0, 12.0, 0.14, 0.10); p.note(40.0, 16.0, 0.10, 0.16); } Kind::Unpin => { p.click(0.0, 1.3, 0.28); p.slide(0.0, 14.0, 2.0, 0.13, 0.12); }
         Kind::Theme => { p.air(0.0, 500.0, 3200.0, 0.16, 0.42); for (i, s) in [0.0, 4.0, 7.0, 11.0, 14.0].iter().enumerate() { p.note(i as f32 * 44.0, *s, 0.11, 0.30); } } Kind::Shot => { p.click(0.0, 1.3, 0.40); p.click(26.0, 1.0, 0.26); p.click(86.0, 0.75, 0.42); }
         Kind::Save => { p.click(0.0, 0.85, 0.32); p.note(8.0, 7.0, 0.15, 0.12); p.note(70.0, 12.0, 0.18, 0.28); } Kind::Delete => { for i in 0..5 { let j = p.r.f(); p.click(i as f32 * 24.0 + j * 7.0, 1.35 - i as f32 * 0.14, 0.27 - i as f32 * 0.03); } p.air(0.0, 2600.0, 420.0, 0.24, 0.18); p.slide(110.0, -3.0, -14.0, 0.24, 0.15); }
         Kind::Done => { for (i, s) in [0.0, 4.0, 7.0, 12.0].iter().enumerate() { p.note(i as f32 * 66.0, *s, 0.15 + 0.012 * i as f32, 0.16 + if i == 3 { 0.30 } else { 0.0 }); } } Kind::Fail => { p.click(0.0, 0.6, 0.30); p.note(0.0, -8.0, 0.23, 0.12); p.note(96.0, -9.0, 0.23, 0.20); }
         Kind::Plug => { p.click(0.0, 0.8, 0.36); p.note(20.0, 0.0, 0.16, 0.13); p.note(92.0, 7.0, 0.19, 0.26); } Kind::Unplug => { p.click(0.0, 1.1, 0.30); p.note(20.0, 7.0, 0.16, 0.13); p.note(92.0, 0.0, 0.17, 0.22); }
-        Kind::News => { p.note(0.0, 7.0, 0.19, 0.28); p.note(110.0, 12.0, 0.21, 0.28); p.note(220.0, 19.0, 0.17, 0.60); } Kind::Bye => { p.air(0.0, 1500.0, 240.0, 0.16, 0.50); for (i, s) in [12.0, 7.0, 4.0, 0.0].iter().enumerate() { p.note(i as f32 * 86.0, *s, 0.16, 0.26); } }
+        Kind::News => { p.note(0.0, 7.0, 0.19, 0.28); p.note(110.0, 12.0, 0.21, 0.28); p.note(220.0, 19.0, 0.17, 0.60); } Kind::Bye => { for (i, s) in [0.0, -5.0, -8.0, -12.0].iter().enumerate() { p.soft(i as f32 * 110.0, *s, *s, 0.075, 0.34); } }
     }
     p.o
 }

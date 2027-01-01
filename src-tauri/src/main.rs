@@ -359,11 +359,17 @@ mod default_fm {
         Ok(())
     }
 
-    /// If the registered copy went missing, point Windows at this one so folders still open.
+    /// If the registered copy went missing or is from an older build than this one, this one takes its place,
+    /// so folders keep opening, and in the version you started.
     pub fn heal() {
-        if is_set() && !registered_exe().map(|p| Path::new(&p).exists()).unwrap_or(false) {
-            let _ = set();
-        }
+        if !is_set() { return; }
+        let time = |p: &Path| std::fs::metadata(p).and_then(|m| m.modified()).ok();
+        let old = match (registered_exe().and_then(|p| time(Path::new(&p))), std::env::current_exe().ok().and_then(|p| time(&p))) {
+            (None, _) => true,
+            (Some(theirs), Some(ours)) => ours.duration_since(theirs).map(|d| d.as_secs() > 2).unwrap_or(false),
+            _ => false,
+        };
+        if old { let _ = set(); }
     }
 }
 

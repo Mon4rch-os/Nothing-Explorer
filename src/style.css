@@ -431,6 +431,7 @@ body.dragging, body.dragging * { cursor: grabbing !important; }
 
 /* ---------------- theme cards ---------------- */
 .set-section .tgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; padding: 14px 0 18px; }
+.set-section .tbar { display: flex; align-items: center; gap: 14px; padding: 14px 0 0; }
 .tcard { display: flex; flex-direction: column; gap: 3px; padding: 6px 6px 10px; border-radius: var(--r-card); text-align: left; background: var(--hover); transition: transform calc(.3s * var(--ms)) var(--spring), box-shadow .2s, background-color .2s; }
 .tcard:hover { transform: translateY(-3px); background: var(--press); }
 .tcard:active { transform: scale(.97); }

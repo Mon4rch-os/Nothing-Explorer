@@ -6,10 +6,13 @@ const DEFAULTS = {
   theme: "system",         // light | dark | system | schedule
   glass: "liquid",         // liquid | mica | tabbed | acrylic | off
   followWothing: true,     // take Wothing OS's glass and colours while it runs
+  followShape: true,       // and its corners and lettering
+  themeTab: "wothing",     // which themes Settings shows: wothing | pr43 | dotbar
+  shapeWas: "",            // your corners and lettering from before a Wothing theme (JSON)
   liquidSet: true,         // 1.3: Liquid Glass became the default look once
   glassTint: 55,           // % of the base color laid over the glass
   accent: "red",           // red | orange | yellow | green | blue | pink | mono | theme
-  themePreset: "",         // "" = default look, a DotBar theme id, or "wallpaper"
+  themePreset: "",         // "" = default look, "w:…" Wothing OS, "p:…" 43PR, a DotBar theme id, or "wallpaper"
   wallpaperTheme: "",      // colours picked from the wallpaper (JSON)
   followDotbar: false,     // mirror DotBar's current theme live
   themeLightAt: "07:00",   // Schedule mode, same defaults as DotBar

@@ -59,7 +59,7 @@ const Liquid = (() => {
   }
   async function source() { if (!on) return; if (look?.on && look.glass && look.src) picture(look.src); else { own ??= await host.ask("own").catch(() => null); if (own && on) picture(own, host.sharp); } }
   async function poll(first) {
-    if (document.hidden && !first) return false; const r = await host.ask("look", stamp).catch(() => null); if (!r) return false; stamp = r.stamp; const was = JSON.stringify({ ...look, src: 0 }); look = r; look.src = r.on && r.picture ? host.src(r.picture) + (host.src(r.picture).includes("?") ? "&" : "?") + r.stamp : ""; for (const [k, v] of [["--shine", 0.35 + (r.shine ?? 0.65)]]) root.style.setProperty(k, v); source(); return was !== JSON.stringify({ ...look, src: 0 });
+    if (document.hidden && !first) return false; const r = await host.ask("look", stamp).catch(() => null); if (!r) return false; stamp = r.stamp; const was = JSON.stringify({ ...look, src: 0 }); look = r; look.src = r.on && r.picture ? host.src(r.picture) + (host.src(r.picture).includes("?") ? "&" : "?") + (r.pic ?? r.stamp) : ""; for (const [k, v] of [["--shine", 0.35 + (r.shine ?? 0.65)]]) root.style.setProperty(k, v); source(); return was !== JSON.stringify({ ...look, src: 0 });
   }
   return { start(h, sel) { host = h; panes = sel; }, set, poll, place, get look() { return look; }, get on() { return on; }, follows: () => !!(look?.on && look.glass) };
 })();
