@@ -7,7 +7,7 @@ Built with Tauri 2 (Rust backend, plain HTML/CSS/JS frontend).
 
 ## Download
 
-- **Nothing-Explorer-1.0.zip** (2.3 MB): Unzip it and run `Nothing Explorer.exe`. Keep the files in it together.
+- `Nothing-Explorer-1.0.zip`
 
 Get it from [Releases](https://github.com/Mon4rch-os/Nothing-Explorer/releases/latest). It isn't code-signed, so Windows may warn the first time.
 
@@ -22,7 +22,7 @@ Version numbers start again at 1.0, together with Wothing OS. This is newer than
 - **As default file manager, a new version takes over by itself** the first time you start it.
 
 ## Run it
-Open **App**, keep `Nothing Explorer.exe` and `WebView2Loader.dll` together, run the exe.
+Unzip it, keep `Nothing Explorer.exe` and `WebView2Loader.dll` together, run the exe.
 If it ever fails to start while it's your default file manager, double-click
 `Restore Windows Explorer.reg` (or run `"Nothing Explorer.exe" --restore-explorer`).
 
@@ -84,7 +84,7 @@ MIT, see `LICENSE`. Doto and Space Mono are under the SIL Open Font License, see
 
 ## The family
 
-[Wothing OS](https://github.com/Mon4rch-os/Wothing-OS) · [Nothing Browser](https://github.com/Mon4rch-os/Nothing-Browser) · [Nothing Terminal](https://github.com/Mon4rch-os/Nothing-Terminal) · [Nothing Text](https://github.com/Mon4rch-os/Nothing-Text) · [DotBar](https://github.com/Mon4rch-os/Dot-Bar)
+[Wothing OS](https://github.com/Mon4rch-os/Wothing-OS) · [Nothing Browser](https://github.com/Mon4rch-os/Nothing-Browser) · [Something Browser](https://github.com/Mon4rch-os/Something-Browser) · [Hearth](https://github.com/Mon4rch-os/Hearth) · [Nothing Terminal](https://github.com/Mon4rch-os/Nothing-Terminal) · [Nothing Text](https://github.com/Mon4rch-os/Nothing-Text) · [DotBar](https://github.com/Mon4rch-os/Dot-Bar)
 
 Website: https://mon4rch-os.github.io/
 
