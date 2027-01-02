@@ -84,7 +84,7 @@ MIT, see `LICENSE`. Doto and Space Mono are under the SIL Open Font License, see
 
 ## The family
 
-[Wothing OS](https://github.com/Mon4rch-os/Wothing-OS) · [Nothing Browser](https://github.com/Mon4rch-os/Nothing-Browser) · [Nothing Terminal](https://github.com/Mon4rch-os/Nothing-Terminal) · [Nothing Text](https://github.com/Mon4rch-os/Nothing-Text) · [DotBar](https://github.com/Mon4rch-os/Dot-Bar)
+[Wothing OS](https://github.com/Mon4rch-os/Wothing-OS) · [Nothing Browser](https://github.com/Mon4rch-os/Nothing-Browser) · [Hearth](https://github.com/Mon4rch-os/Hearth) · [Nothing Terminal](https://github.com/Mon4rch-os/Nothing-Terminal) · [Nothing Text](https://github.com/Mon4rch-os/Nothing-Text) · [DotBar](https://github.com/Mon4rch-os/Dot-Bar)
 
 Website: https://mon4rch-os.github.io/
 
